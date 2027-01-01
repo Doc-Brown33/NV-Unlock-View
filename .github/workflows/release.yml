@@ -110,8 +110,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:NEXT_VER"
           $exe = 'dist\NV-Unlock-View.exe'
-          $hash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          $content = "$hash  NV-Unlock-View.exe`n"
+          $zipName = "NV-Unlock-View-$tag-win-x64.zip"
+          $zip = "dist\$zipName"
+          Compress-Archive -Path @($exe, 'LICENSE', 'HOW_TO.md') -DestinationPath $zip -Force
+
+          $exeHash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $content = "$exeHash  NV-Unlock-View.exe`n$zipHash  $zipName`n"
           [System.IO.File]::WriteAllText('dist\SHA256SUMS.txt', $content, (New-Object System.Text.UTF8Encoding($false)))
 
           git config user.name 'github-actions[bot]'
@@ -119,4 +124,4 @@ jobs:
           git tag $tag
           git push origin $tag
 
-          gh release create $tag $exe 'dist\SHA256SUMS.txt' --title "NV-Unlock View $tag" --generate-notes
+          gh release create $tag $exe $zip 'dist\SHA256SUMS.txt' --title "NV-Unlock View $tag" --generate-notes
