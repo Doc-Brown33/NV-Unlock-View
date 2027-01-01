@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**Interface graphique moderne (style GPU-Z), optimiseur IA/CUDA et outil de mise à jour clé USB 100 % automatisé pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
+**Tableau de bord graphique Avant/Après, optimiseur IA/CUDA et outil de mise à jour clé USB 100 % automatisé pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
 
 > 🌐 **Langues :** Français · [English (README.md)](README.md) · [Guide pas à pas (HOW_TO.md)](HOW_TO.md)
 

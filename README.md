@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**A sleek, portable, GPU-Z-inspired GUI, AI/CUDA optimizer & turnkey GitHub USB updater for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
+**A sleek, portable Before/After GPU dashboard, AI/CUDA optimizer & turnkey GitHub USB updater for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
 
 > 🌐 **Languages:** English · [Français (README.fr.md)](README.fr.md) · [Step-by-Step Guide (HOW_TO.md)](HOW_TO.md)
 
