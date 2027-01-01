@@ -139,7 +139,8 @@ jobs:
               $notes += "### Changes since $($env:LAST_TAG)`n" + ($lines -join "`n") + "`n`n"
             }
           }
-          $notes += "### Verification (SHA-256)`n````text`n$content````n`n"
+          $fence = '```'
+          $notes += "### Verification (SHA-256)`n$($fence)text`n$content$fence`n`n"
           if ($env:LAST_TAG) {
             $notes += "**Full Changelog**: https://github.com/$env:REPO/compare/$env:LAST_TAG...$tag`n"
           }
