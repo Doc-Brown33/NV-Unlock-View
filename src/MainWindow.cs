@@ -100,6 +100,10 @@ namespace NvUnlockView
         private bool _updRebar;
         private InstallResult _updLastResult;
 
+        // Live Tensor Core benchmark cache (keyed by normalized PCI BDF — 100% on-demand)
+        private readonly Dictionary<string, TensorBenchResult> _tensorBenchByBdf = new Dictionary<string, TensorBenchResult>(StringComparer.OrdinalIgnoreCase);
+        private string _tensorBenchRunningBdf;
+
         public MainWindow()
         {
             _appDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -371,9 +375,9 @@ namespace NvUnlockView
             {
                 Text = AppMeta.DisplayVersion,
                 FontSize = 12.5,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = FontWeights.Bold,
+                FontStyle = FontStyles.Italic,
                 Foreground = HeadingGold,
-                TextDecorations = TextDecorations.Underline,
                 Margin = new Thickness(8, 0, 0, 2),
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Cursor = System.Windows.Input.Cursors.Hand
@@ -551,7 +555,12 @@ namespace NvUnlockView
 
             var btnRefresh = MakeActionButton(I18n.T("btn.refresh"), false);
             btnRefresh.Margin = new Thickness(0, 0, 8, 0);
-            btnRefresh.Click += (s, e) => { ReloadHardwareAndLogs(); BuildUi(); };
+            btnRefresh.Click += (s, e) =>
+            {
+                _tensorBenchByBdf.Clear();
+                ReloadHardwareAndLogs();
+                BuildUi();
+            };
             actions.Children.Add(btnRefresh);
 
             var btnBrowseLog = MakeActionButton(I18n.T("btn.browse_log"), false);
@@ -679,23 +688,76 @@ namespace NvUnlockView
             int row = 0;
             AddTableHeader(grid, ref row);
 
-            // Row 1: Tensor / AI Half-Speed (SS0 / SS1)
+            // Row 1: Tensor / AI Half-Speed (SS0 / SS1) + optional live PTX measurement
             {
                 bool isUnlocked = (gpu.Ssdiag != null && gpu.Ssdiag.SsActive.HasValue)
                     ? gpu.Ssdiag.SsActive.Value
                     : (gpu.Loader != null && gpu.Loader.SsUnlocked && gpu.Verdict != UnlockVerdict.ResetLost);
                 bool isLost = gpu.Verdict == UnlockVerdict.ResetLost;
-                string before = gpu.Loader != null ? I18n.T("card.tensor.before_capped") : I18n.T("card.tensor.before_unknown");
-                string after = isUnlocked ? I18n.T("card.tensor.after_full") : I18n.T("card.tensor.after_locked");
-                string gain = isLost
-                    ? I18n.T("card.tensor.gain_lost")
-                    : (isUnlocked
-                        ? (gpu.Ssdiag != null && gpu.Ssdiag.SsActive == true ? I18n.T("card.tensor.gain_verified") : I18n.T("card.tensor.gain_full"))
-                        : I18n.T("card.tensor.gain_none"));
-                Brush badgeColor = isLost ? AccentRed : (isUnlocked ? AccentGreen : TextMuted);
-                CellTone bTone = gpu.Loader != null ? CellTone.Bottleneck : CellTone.Neutral;
-                CellTone aTone = isLost ? CellTone.Lost : (isUnlocked ? CellTone.Unlocked : CellTone.Bottleneck);
-                AddTableRow(grid, ref row, I18n.T("card.tensor.title"), before, bTone, after, aTone, gain, badgeColor);
+
+                TensorBenchResult bench = null;
+                string normBdf = HardwareProbe.NormalizeBdf(gpu.Bdf);
+                if (!string.IsNullOrEmpty(normBdf))
+                    _tensorBenchByBdf.TryGetValue(normBdf, out bench);
+
+                string before;
+                string after;
+                string gain;
+                Brush badgeColor;
+                CellTone bTone;
+                CellTone aTone;
+
+                if (bench != null && bench.Success)
+                {
+                    before = I18n.F("card.tensor.before_measured", bench.StockBaselineTflops);
+                    bTone = CellTone.Bottleneck;
+                    after = bench.IsFullRate
+                        ? I18n.F("card.tensor.after_measured_full", bench.Fp16AccFp32Tflops)
+                        : I18n.F("card.tensor.after_measured_capped", bench.Fp16AccFp32Tflops);
+                    aTone = isLost ? CellTone.Lost : (bench.IsFullRate ? CellTone.Unlocked : CellTone.Bottleneck);
+                    gain = bench.IsFullRate
+                        ? I18n.F("card.tensor.gain_measured_full", bench.SpeedupVsStock, bench.Ratio)
+                        : I18n.F("card.tensor.gain_measured_capped", bench.Ratio);
+                    badgeColor = isLost ? AccentRed : (bench.IsFullRate ? AccentGreen : AccentAmber);
+                }
+                else
+                {
+                    before = gpu.Loader != null ? I18n.T("card.tensor.before_capped") : I18n.T("card.tensor.before_unknown");
+                    after = isUnlocked ? I18n.T("card.tensor.after_full") : I18n.T("card.tensor.after_locked");
+                    gain = isLost
+                        ? I18n.T("card.tensor.gain_lost")
+                        : (isUnlocked
+                            ? (gpu.Ssdiag != null && gpu.Ssdiag.SsActive == true ? I18n.T("card.tensor.gain_verified") : I18n.T("card.tensor.gain_full"))
+                            : I18n.T("card.tensor.gain_none"));
+                    badgeColor = isLost ? AccentRed : (isUnlocked ? AccentGreen : TextMuted);
+                    bTone = gpu.Loader != null ? CellTone.Bottleneck : CellTone.Neutral;
+                    aTone = isLost ? CellTone.Lost : (isUnlocked ? CellTone.Unlocked : CellTone.Bottleneck);
+                }
+
+                UIElement measureBtn = null;
+                if (TensorBench.IsSupportedGpu(gpu) && !string.IsNullOrEmpty(normBdf))
+                {
+                    bool isRunningThis = !string.IsNullOrEmpty(_tensorBenchRunningBdf) &&
+                                         string.Equals(_tensorBenchRunningBdf, normBdf, StringComparison.OrdinalIgnoreCase);
+                    bool hasOk = bench != null && bench.Success;
+                    string btnLabel = isRunningThis
+                        ? I18n.T("card.tensor.btn_running")
+                        : (hasOk ? I18n.T("card.tensor.btn_remeasure") : I18n.T("card.tensor.btn_measure"));
+                    var btn = MakeActionButton(btnLabel, !hasOk && !isRunningThis);
+                    btn.Padding = new Thickness(9, 4, 9, 4);
+                    btn.FontSize = 11.5;
+                    btn.IsEnabled = string.IsNullOrEmpty(_tensorBenchRunningBdf);
+                    btn.VerticalAlignment = VerticalAlignment.Center;
+                    string tipText = I18n.T("card.tensor.btn_tip");
+                    if (bench != null && !bench.Success && !string.IsNullOrEmpty(bench.ErrorMessage))
+                        tipText += "\n\n" + I18n.F("card.tensor.err_tip", bench.ErrorMessage);
+                    AttachTip(btn, tipText);
+                    string targetBdf = normBdf;
+                    btn.Click += (s, e) => StartTensorBenchAsync(targetBdf);
+                    measureBtn = btn;
+                }
+
+                AddTableRow(grid, ref row, I18n.T("card.tensor.title"), before, bTone, after, aTone, gain, badgeColor, tooltip: I18n.T("card.tensor.tip"), gainAction: measureBtn);
             }
 
             // Row 2: Hardware Feature Lock (PLM)
@@ -1001,6 +1063,7 @@ namespace NvUnlockView
             };
             var heroSp = new StackPanel();
             heroSp.Children.Add(new TextBlock { Text = I18n.T("ai.banner.title"), Foreground = AccentGreen, FontSize = 15, FontWeight = FontWeights.Bold });
+            heroSp.Children.Add(new TextBlock { Text = I18n.T("ai.banner.scope"), Foreground = HeadingGold, FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 2), TextWrapping = TextWrapping.Wrap });
             heroSp.Children.Add(new TextBlock { Text = I18n.T("ai.banner.desc"), Foreground = TextPrimary, FontSize = 12.5, Margin = new Thickness(0, 4, 0, 12), TextWrapping = TextWrapping.Wrap });
 
             var heroBtns = new WrapPanel { Orientation = Orientation.Horizontal };
@@ -2014,6 +2077,40 @@ namespace NvUnlockView
             }
         }
 
+        private void StartTensorBenchAsync(string bdf)
+        {
+            string normBdf = HardwareProbe.NormalizeBdf(bdf);
+            if (string.IsNullOrEmpty(normBdf)) return;
+            if (!string.IsNullOrEmpty(_tensorBenchRunningBdf)) return;
+
+            _tensorBenchRunningBdf = normBdf;
+            BuildUi();
+
+            Task.Factory.StartNew(() => TensorBench.RunForBdf(normBdf))
+                .ContinueWith(t =>
+                {
+                    TensorBenchResult result;
+                    if (t.IsFaulted || t.IsCanceled)
+                    {
+                        string msg = (t.Exception != null && t.Exception.GetBaseException() != null)
+                            ? t.Exception.GetBaseException().Message
+                            : "Benchmark cancelled";
+                        result = new TensorBenchResult { Bdf = normBdf, Success = false, ErrorMessage = msg };
+                    }
+                    else
+                    {
+                        result = t.Result ?? new TensorBenchResult { Bdf = normBdf, Success = false, ErrorMessage = "No result" };
+                    }
+
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        _tensorBenchRunningBdf = null;
+                        _tensorBenchByBdf[normBdf] = result;
+                        if (IsLoaded) BuildUi();
+                    }));
+                });
+        }
+
         private string BuildPlainTextSummary(MergedGpuStatus gpu)
         {
             var sb = new StringBuilder();
@@ -2023,6 +2120,13 @@ namespace NvUnlockView
             if (_loaderSummary != null) sb.AppendLine("Loader: " + _loaderSummary.LoaderVersion);
             sb.AppendLine(string.Format("Cores: {0} SM ({1} CUDA) -> {2} SM ({3} CUDA)",
                 gpu.BeforeSms, gpu.BeforeCudaCores, gpu.LiveSms, gpu.LiveCudaCores));
+            TensorBenchResult bench;
+            string normBdf = HardwareProbe.NormalizeBdf(gpu.Bdf);
+            if (!string.IsNullOrEmpty(normBdf) && _tensorBenchByBdf.TryGetValue(normBdf, out bench) && bench.Success)
+            {
+                sb.AppendLine(string.Format("Tensor FP16->FP32: {0:0.0} TFLOPS | FP16->FP16 ref: {1:0.0} TFLOPS | Ratio: {2:0.00}x | Stock ref: ~{3:0.0} TFLOPS",
+                    bench.Fp16AccFp32Tflops, bench.Fp16AccFp16Tflops, bench.Ratio, bench.StockBaselineTflops));
+            }
             if (gpu.Live != null)
                 sb.AppendLine(string.Format("BAR1: {0} | VRAM: {1} | Driver: {2}",
                     I18n.FormatMiB(gpu.Live.Bar1TotalMiB), I18n.FormatMiB(gpu.Live.VramMiB), gpu.Live.DriverVersion));
@@ -2263,7 +2367,7 @@ namespace NvUnlockView
             };
         }
 
-        private void AddTableRow(Grid grid, ref int row, string feature, string before, CellTone beforeTone, string after, CellTone afterTone, string gain, Brush gainColor, bool isLast = false, string tooltip = null)
+        private void AddTableRow(Grid grid, ref int row, string feature, string before, CellTone beforeTone, string after, CellTone afterTone, string gain, Brush gainColor, bool isLast = false, string tooltip = null, UIElement gainAction = null)
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var rowBg = new Border
@@ -2291,20 +2395,45 @@ namespace NvUnlockView
 
             var c1 = BuildToneBadge(before, beforeTone, withArrow: false);
             var c2 = BuildToneBadge(after, afterTone, withArrow: (afterTone == CellTone.Unlocked || afterTone == CellTone.Lost));
-            var c3 = new TextBlock
+            var c3Text = new TextBlock
             {
                 Text = gain,
                 Foreground = gainColor,
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
                 TextWrapping = TextWrapping.Wrap,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(10, 7, 10, 7)
+                VerticalAlignment = VerticalAlignment.Center
             };
+            FrameworkElement c3;
+            if (gainAction != null)
+            {
+                var dp = new DockPanel
+                {
+                    Margin = new Thickness(10, 7, 10, 7),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    LastChildFill = true
+                };
+                var actionFe = gainAction as FrameworkElement;
+                if (actionFe != null)
+                {
+                    actionFe.Margin = new Thickness(8, 0, 0, 0);
+                    actionFe.VerticalAlignment = VerticalAlignment.Center;
+                }
+                DockPanel.SetDock(gainAction, Dock.Right);
+                dp.Children.Add(gainAction);
+                dp.Children.Add(c3Text);
+                c3 = dp;
+            }
+            else
+            {
+                c3Text.Margin = new Thickness(10, 7, 10, 7);
+                c3 = c3Text;
+            }
             var cells = new FrameworkElement[] { c0, (FrameworkElement)c1, (FrameworkElement)c2, c3 };
             for (int c = 0; c < 4; c++)
             {
-                if (c > 0 && !string.IsNullOrEmpty(tooltip)) AttachTip(cells[c], tooltip);
+                if (c > 0 && !string.IsNullOrEmpty(tooltip))
+                    AttachTip(c == 3 && gainAction != null ? (FrameworkElement)c3Text : cells[c], tooltip);
                 Grid.SetRow(cells[c], row); Grid.SetColumn(cells[c], c);
                 grid.Children.Add(cells[c]);
             }

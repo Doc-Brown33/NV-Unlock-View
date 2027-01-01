@@ -18,7 +18,7 @@
 
 1. **Tab 1 — Before / After GPU Dashboard (Zero raw hex in your face)**
    - Color-coded Before (Amber stock bottleneck) → After (NVIDIA Green unlocked / Sky-Blue native max) comparison for everything `nv-uefi-unlocker` affects:
-     - **AI / Tensor Speed (`FP16 · BF16 · TF32`)**: Stock 50% cap → 100% full speed (up to 2× AI throughput)
+     - **AI / Tensor Speed (`FP16 · BF16 · TF32`)**: Stock 50% cap → 100% full speed (up to 2× AI throughput), with an **on-demand live `Benchmark` button** (native PTX via `nvcuda.dll`, zero CUDA Toolkit required) comparing `FP16→FP32` vs uncapped `FP16→FP16` directly on silicon — never runs automatically at startup.
      - **Hardware Feature Lock (`PLM`)**: Locked → Open
      - **Compute Units (`SM · CUDA · Tensor · RT · TPC · GPC`)**: Exact Before → After gain (e.g. GTX 1650 TU106 `14 → 36 SM`, `+1,408 CUDA`, Tensor & RT revived)
      - **Direct CPU VRAM Window (`ReBAR / BAR1`)**: Active size vs card maximum (`256 MB → 16 GB / 32 GB`)
@@ -26,7 +26,7 @@
      - **Unlock Health & Windows Prerequisites**: Boot Integrity (Canary), NVIDIA GSP Firmware, Windows GPU Sleep (`RTD3`), plus **one-click inline `ssdiag` download & live register verification** right from Tab 1.
      - **Hardware Details**: Architecture, VRAM (with automatic ECC reservation note), Driver, VBIOS, PCIe link (with idle P-state context), Power Limit, L2 Cache.
    - Raw technical details (`BDF`, `PCI ID`, `PLM/SS0/SS1` hex registers) stay neatly tucked inside a collapsed expander.
-   - **Version-independent** (`v2.2.x`, `v2.3.0-rc7`, and future releases) & **multi-GPU aware**.
+   - **Version-independent** (`v2.2.x`, `v2.3.0-rc7`, and future releases) & **multi-GPU aware** — verified on both dual Workstation (`2× RTX A4000`) and **hybrid multi-GPU** rigs (display GeForce `RTX 3060` WDDM + headless Workstation `RTX A4000` TCC).
 
 2. **Tab 2 — Turnkey AI / CUDA Optimizations (NVIDIA Control Panel + Windows)**
    - Native `nvapi64.dll` (DRS) integration — **zero DLL patching, 100% reversible**:

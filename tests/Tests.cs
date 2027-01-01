@@ -37,6 +37,7 @@ namespace NvUnlockView.Tests
             Test_I18nCoverage();
             Test_RayonX_Invariants();
             Test_LiveFieldFixes();
+            Test_TensorBench();
 
             Console.WriteLine(string.Format("\nTOTAL: {0} passed, {1} failed", _passed, _failed));
             return _failed == 0 ? 0 : 1;
@@ -446,6 +447,61 @@ VERDICT [ga10x]: NOT_UNLOCKED
             // 6. Dynamic AppMeta version consistency
             Check(AppMeta.DisplayVersion.StartsWith("v") && !string.IsNullOrEmpty(AppMeta.Version) && AppMeta.DisplayVersion.Substring(1) == AppMeta.Version,
                 "LiveFix AppMeta: DisplayVersion and Version consistent", AppMeta.DisplayVersion + " / " + AppMeta.Version);
+        }
+
+        private static void Test_TensorBench()
+        {
+            // 1. TensorBenchResult math — unlocked (~1.00x ratio)
+            var rFull = new TensorBenchResult { Success = true, Bdf = "07:00.0", Fp16AccFp32Tflops = 76.1, Fp16AccFp16Tflops = 76.0 };
+            Check(rFull.IsFullRate, "TensorBench: unlocked 76.1/76.0 is full rate");
+            Check(Math.Abs(rFull.Ratio - (76.1 / 76.0)) < 0.001, "TensorBench: unlocked ratio ~1.00x", rFull.Ratio.ToString("0.000"));
+            Check(Math.Abs(rFull.StockBaselineTflops - 38.0) < 0.01, "TensorBench: unlocked stock baseline ~38.0 TFLOPS", rFull.StockBaselineTflops.ToString("0.00"));
+            Check(Math.Abs(rFull.SpeedupVsStock - (76.1 / 38.0)) < 0.01, "TensorBench: unlocked speedup ~2.00x", rFull.SpeedupVsStock.ToString("0.00"));
+
+            // 2. TensorBenchResult math — factory capped (~0.50x ratio)
+            var rCap = new TensorBenchResult { Success = true, Bdf = "01:00.0", Fp16AccFp32Tflops = 26.1, Fp16AccFp16Tflops = 52.3 };
+            Check(!rCap.IsFullRate, "TensorBench: capped 26.1/52.3 is NOT full rate");
+            Check(Math.Abs(rCap.Ratio - (26.1 / 52.3)) < 0.001, "TensorBench: capped ratio ~0.50x", rCap.Ratio.ToString("0.000"));
+            Check(Math.Abs(rCap.StockBaselineTflops - 26.1) < 0.01, "TensorBench: capped stock baseline = measured", rCap.StockBaselineTflops.ToString("0.00"));
+            Check(Math.Abs(rCap.SpeedupVsStock - 1.0) < 0.001, "TensorBench: capped speedup = 1.00x", rCap.SpeedupVsStock.ToString("0.00"));
+
+            // 3. TensorBenchResult math — failed
+            var rFail = new TensorBenchResult { Success = false, ErrorMessage = "boom" };
+            Check(!rFail.IsFullRate && rFail.SpeedupVsStock == 0.0, "TensorBench: failed result safe defaults");
+
+            // 4. IsSupportedGpu gating
+            Check(TensorBench.IsSupportedGpu(new MergedGpuStatus { HasRtAndTensorHardware = true, Live = new GpuLiveInfo { CudaProbed = true, CcMajor = 8, CcMinor = 6 } }),
+                "TensorBench: Ampere 8.6 supported");
+            Check(TensorBench.IsSupportedGpu(new MergedGpuStatus { HasRtAndTensorHardware = true, Live = new GpuLiveInfo { CudaProbed = true, CcMajor = 7, CcMinor = 5 } }),
+                "TensorBench: Turing RTX 7.5 supported");
+            Check(!TensorBench.IsSupportedGpu(new MergedGpuStatus { HasRtAndTensorHardware = false, Live = new GpuLiveInfo { CudaProbed = true, CcMajor = 7, CcMinor = 5 } }),
+                "TensorBench: GTX 16 (no Tensor) excluded");
+            Check(!TensorBench.IsSupportedGpu(new MergedGpuStatus { HasRtAndTensorHardware = false, Live = new GpuLiveInfo { CudaProbed = true, CcMajor = 6, CcMinor = 1 } }),
+                "TensorBench: Pascal 6.1 excluded");
+
+            // 6. Live hardware verification (skipped gracefully on headless CI without NVIDIA GPUs)
+            var live = HardwareProbe.ProbeAllGpus();
+            if (live.Count == 0)
+            {
+                Console.WriteLine("[INFO] TensorBench live check skipped (no NVIDIA GPU detected)");
+                return;
+            }
+
+            foreach (var g in live)
+            {
+                if (!g.CudaProbed) continue;
+                if (!(g.CcMajor >= 8 || (g.CcMajor == 7 && g.CcMinor >= 5))) continue;
+                var b = TensorBench.RunForBdf(g.Bdf);
+                Console.WriteLine(string.Format("[INFO] TensorBench live {0} ({1}, {2}): OK={3} FP16->FP32={4:0.0} TF | FP16->FP16={5:0.0} TF | Ratio={6:0.00}x | {7:0.0} ms {8}",
+                    g.Bdf, g.Name, b.ArchUsed, b.Success, b.Fp16AccFp32Tflops, b.Fp16AccFp16Tflops, b.Ratio, b.ElapsedMs, b.ErrorMessage));
+                Check(b.Success, "TensorBench live success: " + g.Bdf, b.ErrorMessage);
+                Check(b.Fp16AccFp32Tflops > 5.0 && b.Fp16AccFp16Tflops > 5.0,
+                    "TensorBench live throughput > 5 TFLOPS: " + g.Bdf,
+                    string.Format("{0:0.0}/{1:0.0}", b.Fp16AccFp32Tflops, b.Fp16AccFp16Tflops));
+                Check(b.Ratio > 0.35 && b.Ratio < 1.25,
+                    "TensorBench live ratio sane (0.35..1.25): " + g.Bdf,
+                    b.Ratio.ToString("0.00"));
+            }
         }
     }
 }

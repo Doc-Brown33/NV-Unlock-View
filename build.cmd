@@ -35,7 +35,7 @@ echo [1/3] Compiling dist\NV-Unlock-View.exe ...
     /r:"%WPF%\WindowsBase.dll" ^
     /r:"%WPF%\PresentationCore.dll" ^
     /r:"%WPF%\PresentationFramework.dll" ^
-    dist\VersionInfo.g.cs src\Models.cs src\I18n.cs src\HardwareProbe.cs src\LogParsers.cs src\Updater.cs src\NvApiDrs.cs src\WindowsTweaks.cs src\ThemeAndDialogs.cs src\MainWindow.cs src\Program.cs
+    dist\VersionInfo.g.cs src\Models.cs src\I18n.cs src\HardwareProbe.cs src\TensorBench.cs src\LogParsers.cs src\Updater.cs src\NvApiDrs.cs src\WindowsTweaks.cs src\ThemeAndDialogs.cs src\MainWindow.cs src\Program.cs
 if errorlevel 1 (
     del /q "dist\VersionInfo.g.cs" >nul 2>&1
     exit /b 1
@@ -49,7 +49,7 @@ echo [2/3] Compiling and running unit + live tests ...
     /r:System.Web.Extensions.dll ^
     /r:System.IO.Compression.dll ^
     /r:System.IO.Compression.FileSystem.dll ^
-    dist\VersionInfo.g.cs src\Models.cs src\I18n.cs src\HardwareProbe.cs src\LogParsers.cs src\Updater.cs src\NvApiDrs.cs src\WindowsTweaks.cs tests\Tests.cs
+    dist\VersionInfo.g.cs src\Models.cs src\I18n.cs src\HardwareProbe.cs src\TensorBench.cs src\LogParsers.cs src\Updater.cs src\NvApiDrs.cs src\WindowsTweaks.cs tests\Tests.cs
 if errorlevel 1 (
     del /q "dist\VersionInfo.g.cs" >nul 2>&1
     exit /b 1

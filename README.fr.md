@@ -18,7 +18,7 @@
 
 1. **Onglet 1 — État GPU (Avant / Après) sans hexa brut en façade**
    - Lecture instantanée par code couleur (*Ambre bridé → Vert NVIDIA débloqué / Bleu ciel natif*) :
-     - **Vitesse Calcul IA / Tensor (`FP16 · BF16 · TF32`)** : Bridé à 50 % usine → Pleine vitesse 100 % (jusqu'à ×2 en IA)
+     - **Vitesse Calcul IA / Tensor (`FP16 · BF16 · TF32`)** : Bridé à 50 % usine → Pleine vitesse 100 % (jusqu'à ×2 en IA), avec **bouton `Benchmark` en direct à la demande** (PTX natif via `nvcuda.dll`, zéro CUDA Toolkit) comparant `FP16→FP32` à la référence matérielle `FP16→FP16` directement sur le silicium — jamais exécuté automatiquement au lancement.
      - **Protection matérielle (`PLM`)** : Verrouillée → Ouverte
      - **Cœurs de calcul (`SM · CUDA · Tensor · RT · TPC · GPC`)** : Gain exact Avant → Après (ex. GTX 1650 TU106 : `14 → 36 SM`, `+1 408 CUDA`, Tensor & Ray Tracing réactivés)
      - **Mémoire directe CPU (`ReBAR / BAR1`)** : Taille active vs capacité maximale de la carte (`256 Mo → 16 Go / 32 Go`)
@@ -26,7 +26,7 @@
      - **Santé du déblocage & pré-requis Windows** : Intégrité depuis le boot (Canary), firmware GSP NVIDIA, mise en veille GPU (`RTD3`), et **téléchargement direct + contrôle en direct `ssdiag`** sans quitter l'onglet.
      - **Fiche matérielle** : Architecture, VRAM (avec indication ECC actif si 1 Go réservé), Pilote, VBIOS, Liaison PCIe (avec état repos `P8`), Limite de puissance, Cache L2.
    - Les détails techniques bruts (`BDF`, `PCI ID`, registres hexadécimaux) restent repliés en bas de fenêtre.
-   - **Indépendant de la version** (`v2.2.x`, `v2.3.0-rc7`, futures versions) et **compatible multi-GPU**.
+   - **Indépendant de la version** (`v2.2.x`, `v2.3.0-rc7`, futures versions) et **compatible multi-GPU** — vérifié en double Workstation (`2× RTX A4000`) et en **multi-GPU hybride** (`RTX 3060` affichage WDDM + `RTX A4000` headless TCC).
 
 2. **Onglet 2 — Optimisations IA / CUDA clé en main (Panneau NVIDIA + Windows)**
    - Intégration native `nvapi64.dll` (DRS) — **zéro patch de DLL, 100 % réversible** :

@@ -96,6 +96,21 @@ namespace NvUnlockView
             { "card.tensor.gain_verified", new[] { "Confirmé en direct · jusqu'à ×2 en IA", "Live-verified · up to 2× AI throughput" } },
             { "card.tensor.gain_lost", new[] { "Perdu après veille / reset GPU", "Lost after sleep / GPU reset" } },
             { "card.tensor.gain_none", new[] { "Inchangé (boot normal)", "Unchanged (normal boot)" } },
+            { "card.tensor.tip", new[] {
+                "Mesure réelle sur les Tensor Cores via nvcuda.dll (~0,35 s, zéro CUDA Toolkit requis).\nCompare le débit IA FP16→FP32 (bridé à 50 % en usine) à la référence matérielle FP16→FP16 (100 % non bridée) sur la même carte.\n• Ratio ~1,00× → déblocage actif sur le silicium.\n• Ratio ~0,50× → bridage usine encore présent.",
+                "Real Tensor Core measurement via nvcuda.dll (~0.35s, zero CUDA Toolkit required).\nCompares the AI FP16→FP32 path (factory-capped at 50%) against the uncapped FP16→FP16 hardware baseline on the same GPU.\n• Ratio ~1.00× → unlock live on silicon.\n• Ratio ~0.50× → factory cap still active." } },
+            { "card.tensor.btn_measure", new[] { "⚡ Benchmark", "⚡ Benchmark" } },
+            { "card.tensor.btn_remeasure", new[] { "↻ Benchmark", "↻ Benchmark" } },
+            { "card.tensor.btn_running", new[] { "Benchmark...", "Benchmark..." } },
+            { "card.tensor.btn_tip", new[] {
+                "Lance un mini-benchmark Tensor Core à la demande (~0,05 s) sur la carte sélectionnée (FP16→FP32 vs référence FP16→FP16). Rien n'est exécuté automatiquement au lancement.",
+                "Runs an on-demand Tensor Core benchmark (~0.05s) on the selected GPU (FP16→FP32 vs FP16→FP16 baseline). Nothing runs automatically at startup." } },
+            { "card.tensor.before_measured", new[] { "~{0:0.0} TFLOPS (50 % stock)", "~{0:0.0} TFLOPS (50% stock)" } },
+            { "card.tensor.after_measured_full", new[] { "{0:0.0} TFLOPS (100 %)", "{0:0.0} TFLOPS (100%)" } },
+            { "card.tensor.after_measured_capped", new[] { "{0:0.0} TFLOPS (50 %)", "{0:0.0} TFLOPS (50%)" } },
+            { "card.tensor.gain_measured_full", new[] { "✓ ×{0:0.00} mesuré\n(ratio {1:0.00}× vs FP16)", "✓ {0:0.00}× measured\n(ratio {1:0.00}× vs FP16)" } },
+            { "card.tensor.gain_measured_capped", new[] { "⚠ Bridé 50 % mesuré\n(ratio {0:0.00}× vs FP16)", "⚠ 50% cap measured\n(ratio {0:0.00}× vs FP16)" } },
+            { "card.tensor.err_tip", new[] { "Échec de la mesure CUDA : {0}", "CUDA measurement failed: {0}" } },
             { "card.plm.title", new[] { "Protection matérielle des réglages (PLM)", "Hardware Feature Lock (PLM)" } },
             { "card.plm.locked", new[] { "Verrouillée (usine)", "Locked (factory)" } },
             { "card.plm.open", new[] { "Ouverte (autorise les réglages)", "Open (allows live adjustments)" } },
@@ -246,6 +261,7 @@ namespace NvUnlockView
 
             // Tab 3: AI / CUDA Optimizations (NVIDIA Control Panel DRS + Windows)
             { "ai.banner.title", new[] { "Preset IA / CUDA clé en main (Panneau NVIDIA + Windows)", "Turnkey AI / CUDA Preset (NVIDIA Control Panel + Windows)" } },
+            { "ai.banner.scope", new[] { "Réglages globaux — s'applique à tous les GPU du PC (indépendant de la carte choisie en onglet 1)", "Global settings — applies to all GPUs in this PC (independent of the GPU selected in Tab 1)" } },
             { "ai.banner.desc", new[] { "Injecte directement les réglages recommandés dans le Panneau de configuration NVIDIA (via nvapi64.dll natif, zéro patch de DLL) et Windows. 100 % réversible à tout moment.", "Injects recommended AI/CUDA settings directly into the NVIDIA Control Panel (via native nvapi64.dll, zero DLL patching) and Windows. 100% reversible at any time." } },
             { "ai.btn.apply_preset", new[] { "⚡ Appliquer le Preset IA / CUDA recommandé", "⚡ Apply Recommended AI / CUDA Preset" } },
             { "ai.btn.preset_active", new[] { "✓ Preset IA / CUDA actif", "✓ AI / CUDA Preset Active" } },

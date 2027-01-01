@@ -271,6 +271,37 @@ namespace NvUnlockView
         }
     }
 
+    public sealed class TensorBenchResult
+    {
+        public bool Success;
+        public string Bdf = "";
+        public double Fp16AccFp32Tflops;
+        public double Fp16AccFp16Tflops;
+        public double ElapsedMs;
+        public string ArchUsed = "";
+        public string ErrorMessage = "";
+
+        public double Ratio
+        {
+            get { return Fp16AccFp16Tflops > 0.01 ? (Fp16AccFp32Tflops / Fp16AccFp16Tflops) : 0.0; }
+        }
+
+        public bool IsFullRate
+        {
+            get { return Success && Ratio >= 0.78; }
+        }
+
+        public double StockBaselineTflops
+        {
+            get { return IsFullRate ? (Fp16AccFp16Tflops * 0.5) : Fp16AccFp32Tflops; }
+        }
+
+        public double SpeedupVsStock
+        {
+            get { return (Success && StockBaselineTflops > 0.01) ? (Fp16AccFp32Tflops / StockBaselineTflops) : 0.0; }
+        }
+    }
+
     public sealed class InstallResult
     {
         public bool Success;
