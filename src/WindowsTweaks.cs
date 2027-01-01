@@ -32,7 +32,11 @@ namespace NvUnlockView
                 {
                     if (k == null) return null;
                     object v = k.GetValue("TdrDelay");
-                    return v != null ? (int?)Convert.ToInt32(v) : null;
+                    if (v == null) return null;
+                    int tdr = Convert.ToInt32(v);
+                    object d = k.GetValue("TdrDdiDelay");
+                    if (d != null) return Math.Min(tdr, Convert.ToInt32(d));
+                    return tdr;
                 }
             }
             catch { return null; }
@@ -48,7 +52,9 @@ namespace NvUnlockView
             bool isWorkstation = n.Contains("QUADRO") || n.Contains("TESLA") || n.Contains("RTX A") ||
                                  n.Contains("RTX 6000") || n.Contains("RTX 5000") || n.Contains("RTX 4000") ||
                                  n.Contains("RTX 4500") || n.Contains("RTX 3500") || n.Contains("RTX 2000") ||
-                                 n.Contains("L40") || n.Contains("A100") || n.Contains("H100") || n.Contains("TITAN");
+                                 n.Contains("TITAN V") || n.Contains("TITAN RTX") ||
+                                 n.Contains("L40") || n.Contains("A100") || n.Contains("H100") ||
+                                 Regex.IsMatch(n, @"\b(A10|A30|A40|L4|T4)\b");
             return isWorkstation;
         }
 

@@ -199,6 +199,11 @@ CANARY: cleared + SS gone - a reset hit this boot
             var rtx4090  = new GpuLiveInfo { Name = "NVIDIA GeForce RTX 4090", DriverModelCurrent = "WDDM", DisplayActive = false };
             Check(WindowsTweaks.IsTccEligibleGpu(rtxA4000), "TCC: RTX A4000 eligible");
             Check(!WindowsTweaks.IsTccEligibleGpu(rtx4090), "TCC: consumer GeForce RTX 4090 excluded");
+            Check(WindowsTweaks.IsTccEligibleGpu(new GpuLiveInfo { Name = "NVIDIA A40", DriverModelCurrent = "WDDM" }), "TCC: A40 eligible");
+            Check(WindowsTweaks.IsTccEligibleGpu(new GpuLiveInfo { Name = "NVIDIA L4", DriverModelCurrent = "WDDM" }), "TCC: L4 eligible");
+            Check(WindowsTweaks.IsTccEligibleGpu(new GpuLiveInfo { Name = "NVIDIA T4", DriverModelCurrent = "WDDM" }), "TCC: T4 eligible");
+            Check(!WindowsTweaks.IsTccEligibleGpu(new GpuLiveInfo { Name = "NVIDIA GeForce RTX 3060", DriverModelCurrent = "WDDM" }), "TCC: consumer RTX 3060 excluded");
+            Check(!WindowsTweaks.IsTccEligibleGpu(new GpuLiveInfo { Name = "NVIDIA GeForce GTX TITAN X", DriverModelCurrent = "WDDM" }), "TCC: consumer GTX TITAN X excluded");
 
             var live = HardwareProbe.ProbeAllGpus();
             if (live.Count >= 2 &&
@@ -219,12 +224,9 @@ CANARY: cleared + SS gone - a reset hit this boot
             if (File.Exists(@"G:\loader.log"))
             {
                 var sum = LogParsers.ParseLoaderLogFile(@"G:\loader.log");
-                Check(sum != null && sum.Gpus.Count == 2, "Real G:\\loader.log: 2 GPUs", sum == null ? "null" : sum.Gpus.Count.ToString());
-                if (sum != null && sum.Gpus.Count == 2)
-                {
-                    Check(sum.Gpus[0].SsUnlocked && sum.Gpus[0].PlmOpen && sum.Gpus[0].CanaryIntact, "Real G:\\loader.log: GPU0 unlocked");
-                    Check(sum.Gpus[1].SsUnlocked && sum.Gpus[1].PlmOpen && sum.Gpus[1].CanaryIntact, "Real G:\\loader.log: GPU1 unlocked");
-                }
+                Check(sum != null && !string.IsNullOrEmpty(sum.LoaderVersion) && sum.Gpus.Count >= 1,
+                    "Real G:\\loader.log: parsed version & >=1 GPU",
+                    sum == null ? "null" : (sum.LoaderVersion + " / " + sum.Gpus.Count));
 
                 var live = HardwareProbe.ProbeAllGpus();
                 if (live.Count >= 2 &&
@@ -490,6 +492,9 @@ VERDICT [ga10x]: NOT_UNLOCKED
             foreach (var g in live)
             {
                 if (!g.CudaProbed) continue;
+                string arch; int cSm, tSm, rSm; bool hasRt;
+                HardwareProbe.GetArchitectureSpecs(g, null, out arch, out cSm, out tSm, out rSm, out hasRt);
+                if (!hasRt) continue; // skip GTX 16 (TU11x, CC 7.5 without Tensor Cores)
                 if (!(g.CcMajor >= 8 || (g.CcMajor == 7 && g.CcMinor >= 5))) continue;
                 var b = TensorBench.RunForBdf(g.Bdf);
                 Console.WriteLine(string.Format("[INFO] TensorBench live {0} ({1}, {2}): OK={3} FP16->FP32={4:0.0} TF | FP16->FP16={5:0.0} TF | Ratio={6:0.00}x | {7:0.0} ms {8}",

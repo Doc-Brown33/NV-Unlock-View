@@ -1268,7 +1268,7 @@ namespace NvUnlockView
 
             // TDR Delay row
             {
-                bool isRaised = _tdrDelaySec.HasValue && _tdrDelaySec.Value >= 10;
+                bool isRaised = _tdrDelaySec.HasValue && _tdrDelaySec.Value >= 60;
                 string curTxt = _tdrDelaySec.HasValue ? I18n.F("ai.tdr.custom", _tdrDelaySec.Value) : I18n.T("ai.tdr.def");
                 var btnTdr = MakeActionButton(isRaised ? I18n.T("ai.tdr.btn_res") : I18n.T("ai.tdr.btn_set"), !isRaised);
                 btnTdr.HorizontalAlignment = HorizontalAlignment.Left;

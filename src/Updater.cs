@@ -466,8 +466,15 @@ namespace NvUnlockView
                         }
                         catch (Exception ex)
                         {
-                            res.DefenderWarningOnSsdiag = true;
-                            report(96, "ssdiag warning: " + ex.Message);
+                            if (IsLikelyAntivirusQuarantine(ex))
+                            {
+                                res.DefenderWarningOnSsdiag = true;
+                                report(96, "ssdiag AV warning: " + ex.Message);
+                            }
+                            else
+                            {
+                                report(96, "ssdiag copy warning: " + ex.Message);
+                            }
                         }
                     }
                 }

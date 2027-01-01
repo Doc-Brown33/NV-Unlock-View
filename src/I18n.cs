@@ -97,18 +97,18 @@ namespace NvUnlockView
             { "card.tensor.gain_lost", new[] { "Perdu après veille / reset GPU", "Lost after sleep / GPU reset" } },
             { "card.tensor.gain_none", new[] { "Inchangé (boot normal)", "Unchanged (normal boot)" } },
             { "card.tensor.tip", new[] {
-                "Mesure réelle sur les Tensor Cores via nvcuda.dll (~0,35 s, zéro CUDA Toolkit requis).\nCompare le débit IA FP16→FP32 (bridé à 50 % en usine) à la référence matérielle FP16→FP16 (100 % non bridée) sur la même carte.\n• Ratio ~1,00× → déblocage actif sur le silicium.\n• Ratio ~0,50× → bridage usine encore présent.",
-                "Real Tensor Core measurement via nvcuda.dll (~0.35s, zero CUDA Toolkit required).\nCompares the AI FP16→FP32 path (factory-capped at 50%) against the uncapped FP16→FP16 hardware baseline on the same GPU.\n• Ratio ~1.00× → unlock live on silicon.\n• Ratio ~0.50× → factory cap still active." } },
+                "Mesure réelle sur les Tensor Cores via nvcuda.dll (~0,05 s, zéro CUDA Toolkit requis).\nCompare le débit IA FP16→FP32 (bridé à 50 % en usine) à la référence matérielle FP16→FP16 (100 % non bridée) sur la même carte.\n• Ratio ~1,00× → déblocage actif sur le silicium.\n• Ratio ~0,50× → bridage usine encore présent.\n\nNote : la référence stock (~50 %) est estimée à partir de FP16→FP16 ÷ 2 (non mesurée sur boot stock).",
+                "Real Tensor Core measurement via nvcuda.dll (~0.05s, zero CUDA Toolkit required).\nCompares the AI FP16→FP32 path (factory-capped at 50%) against the uncapped FP16→FP16 hardware baseline on the same GPU.\n• Ratio ~1.00× → unlock live on silicon.\n• Ratio ~0.50× → factory cap still active.\n\nNote: the stock baseline (~50%) is derived as FP16→FP16 ÷ 2 (not measured on a locked boot)." } },
             { "card.tensor.btn_measure", new[] { "⚡ Benchmark", "⚡ Benchmark" } },
             { "card.tensor.btn_remeasure", new[] { "↻ Benchmark", "↻ Benchmark" } },
             { "card.tensor.btn_running", new[] { "Benchmark...", "Benchmark..." } },
             { "card.tensor.btn_tip", new[] {
                 "Lance un mini-benchmark Tensor Core à la demande (~0,05 s) sur la carte sélectionnée (FP16→FP32 vs référence FP16→FP16). Rien n'est exécuté automatiquement au lancement.",
                 "Runs an on-demand Tensor Core benchmark (~0.05s) on the selected GPU (FP16→FP32 vs FP16→FP16 baseline). Nothing runs automatically at startup." } },
-            { "card.tensor.before_measured", new[] { "~{0:0.0} TFLOPS (50 % stock)", "~{0:0.0} TFLOPS (50% stock)" } },
+            { "card.tensor.before_measured", new[] { "~{0:0.0} TFLOPS (50 % stock est.)", "~{0:0.0} TFLOPS (est. 50% stock)" } },
             { "card.tensor.after_measured_full", new[] { "{0:0.0} TFLOPS (100 %)", "{0:0.0} TFLOPS (100%)" } },
             { "card.tensor.after_measured_capped", new[] { "{0:0.0} TFLOPS (50 %)", "{0:0.0} TFLOPS (50%)" } },
-            { "card.tensor.gain_measured_full", new[] { "✓ ×{0:0.00} mesuré\n(ratio {1:0.00}× vs FP16)", "✓ {0:0.00}× measured\n(ratio {1:0.00}× vs FP16)" } },
+            { "card.tensor.gain_measured_full", new[] { "✓ ~×{0:0.00} vs stock\n(ratio {1:0.00}× vs FP16 mesuré)", "✓ ~{0:0.00}× vs stock\n(measured {1:0.00}× vs FP16)" } },
             { "card.tensor.gain_measured_capped", new[] { "⚠ Bridé 50 % mesuré\n(ratio {0:0.00}× vs FP16)", "⚠ 50% cap measured\n(ratio {0:0.00}× vs FP16)" } },
             { "card.tensor.err_tip", new[] { "Échec de la mesure CUDA : {0}", "CUDA measurement failed: {0}" } },
             { "card.plm.title", new[] { "Protection matérielle des réglages (PLM)", "Hardware Feature Lock (PLM)" } },
@@ -163,7 +163,7 @@ namespace NvUnlockView
             { "hw.tech_expander", new[] { "Afficher les détails techniques bruts (BDF, PCI ID, registres)", "Show raw technical details (BDF, PCI ID, registers)" } },
 
             // Updater Tab
-            { "upd.intro", new[] { "Télécharge la version officielle depuis GitHub (physicsdolphin/nv-uefi-unlocker), vérifie chaque empreinte SHA-256, exécute la procédure officielle make-usbroot.ps1 et met à jour \\EFI\\BOOT\\BOOTX64.EFI + ssdiag sur la clé.", "Downloads the official release from GitHub (physicsdolphin/nv-uefi-unlocker), verifies every SHA-256 checksum, runs the official make-usbroot.ps1 procedure, and updates \\EFI\\BOOT\\BOOTX64.EFI + ssdiag on your USB stick." } },
+            { "upd.intro", new[] { "Télécharge la version officielle depuis GitHub (physicsdolphin/nv-uefi-unlocker), vérifie les empreintes SHA-256 publiées, exécute la procédure officielle make-usbroot.ps1 et met à jour \\EFI\\BOOT\\BOOTX64.EFI + ssdiag sur la clé.", "Downloads the official release from GitHub (physicsdolphin/nv-uefi-unlocker), verifies published SHA-256 checksums, runs the official make-usbroot.ps1 procedure, and updates \\EFI\\BOOT\\BOOTX64.EFI + ssdiag on your USB stick." } },
             { "upd.btn_check", new[] { "Rechercher les versions sur GitHub", "Check GitHub Releases" } },
             { "upd.current_stick", new[] { "Version actuelle sur la clé :", "Current version on stick:" } },
             { "upd.target_release", new[] { "Version à installer :", "Version to install:" } },
@@ -200,7 +200,7 @@ namespace NvUnlockView
             { "upd.ssdiag_av", new[] { "Note : Windows Defender a bloqué ssdiag.exe (faux positif connu lié au pilote de lecture bas niveau). Le bootloader UEFI sur la clé est 100 % intact et prêt.", "Note: Windows Defender blocked ssdiag.exe (known false positive due to its low-level read driver). The UEFI bootloader on your USB stick is 100% intact and ready." } },
             { "upd.no_drive", new[] { "Aucune clé USB / partition FAT32 détectée.", "No FAT32 USB drive detected." } },
             { "upd.closing_busy", new[] { "Une installation est en cours sur la clé USB. Veuillez patienter jusqu'à la fin avant de fermer l'application.", "A USB stick installation is currently running. Please wait until it finishes before closing." } },
-            { "upd.confirm_msg", new[] { "Installer {0} sur {1} ?\n\n• Vos fichiers personnels (dont NV-Unlock-View.exe) sont conservés.\n• Toutes les empreintes SHA-256 officielles seront vérifiées avant écriture.\n• Aucun formatage ni modification du BIOS/NVRAM.", "Install {0} to {1}?\n\n• Your personal files (including NV-Unlock-View.exe) are preserved.\n• All official SHA-256 checksums will be verified before writing.\n• No reformatting and no BIOS/NVRAM changes." } },
+            { "upd.confirm_msg", new[] { "Installer {0} sur {1} ?\n\n• Vos fichiers personnels (dont NV-Unlock-View.exe) sont conservés.\n• Les empreintes SHA-256 publiées sont vérifiées avant écriture.\n• Aucun formatage ni modification du BIOS/NVRAM.", "Install {0} to {1}?\n\n• Your personal files (including NV-Unlock-View.exe) are preserved.\n• Published SHA-256 checksums are verified before writing.\n• No reformatting and no BIOS/NVRAM changes." } },
             { "upd.confirm_title", new[] { "Confirmer la mise à jour de la clé", "Confirm USB Stick Update" } },
             { "ssdiag.err", new[] { "Échec de la vérification ssdiag : {0}", "ssdiag check failed: {0}" } },
             { "ssdiag.run_title", new[] { "Vérification des registres GPU (ssdiag)", "Live GPU Register Check (ssdiag)" } },
@@ -315,8 +315,8 @@ namespace NvUnlockView
 
             { "ai.thread.name", new[] { "Optimisation threadée", "Threaded Optimization" } },
             { "ai.thread.auto", new[] { "Auto (défaut)", "Auto (default)" } },
-            { "ai.thread.on", new[] { "Activé (On)", "On" } },
-            { "ai.thread.off", new[] { "Désactivé (Off)", "Off" } },
+            { "ai.thread.on", new[] { "Activée (On)", "On" } },
+            { "ai.thread.off", new[] { "Désactivée (Off)", "Off" } },
             { "ai.thread.tip", new[] {
                 "Autorise le pilote NVIDIA à répartir la soumission des tâches sur plusieurs cœurs CPU (ID 0x20C1221E). Utile sur les pipelines IA/3D multi-threads.",
                 "Allows the NVIDIA driver to offload command submission across multiple CPU cores (ID 0x20C1221E). Helpful for multi-threaded AI/3D pipelines." } },
@@ -352,7 +352,7 @@ namespace NvUnlockView
             { "ai.tcc.blocked_display", new[] { "Sécurité : ce GPU alimente un écran actif. Impossible d'activer le mode TCC dessus.", "Safety guard: this GPU has an active display attached. Refusing to enable TCC." } },
             { "ai.tcc.confirm_on", new[] { "Passer GPU {0} ({1}) en mode TCC (Compute pur) ?\n\nAucun écran n'est branché sur cette carte.\n• 0 Mo VRAM pris par Windows · latence CUDA réduite · plus de TDR.\n• Le pilote NVIDIA peut redémarrer à chaud immédiatement (bref écran noir / scintillement normal de 1–2 s ; sauvegardez vos travaux 3D/IA en cours).\n• Si la bascule reste en attente, un redémarrage Windows l'appliquera (100 % réversible vers WDDM).", "Switch GPU {0} ({1}) to TCC (Pure Compute) mode?\n\nNo monitor is attached to this card.\n• 0 MB VRAM used by Windows · lower CUDA latency · no TDR watchdog.\n• The NVIDIA driver may restart live immediately (a brief 1–2s screen flicker / black screen is normal; save open 3D/AI work first).\n• If pending, a Windows reboot completes the switch (100% reversible back to WDDM)." } },
             { "ai.tcc.confirm_off", new[] { "Revenir en mode WDDM (graphique standard) sur GPU {0} ({1}) ?\n\n• Le pilote NVIDIA peut redémarrer à chaud immédiatement (bref écran noir / scintillement normal de 1–2 s ; sauvegardez vos travaux 3D/IA en cours).\n• Si la bascule reste en attente, un redémarrage Windows l'appliquera.", "Revert GPU {0} ({1}) back to standard WDDM mode?\n\n• The NVIDIA driver may restart live immediately (a brief 1–2s screen flicker / black screen is normal; save open 3D/AI work first).\n• If pending, a Windows reboot completes the switch." } },
-            { "ui.disclaimer", new[] { "⚠ Avertissement : logiciel open-source (licence MIT) fourni « en l'état », sans garantie. Outil indépendant (non affilié à NVIDIA). Utilisation et réglages entièrement sous votre responsabilité.", "⚠ Disclaimer: open-source software (MIT license) provided \"as is\" without warranty. Independent tool (not affiliated with NVIDIA). Use and system changes entirely at your own risk." } },
+            { "ui.disclaimer", new[] { "⚠ Avertissement : logiciel open-source (licence MIT) fourni « en l'état », sans garantie. Outil indépendant (non affilié à NVIDIA ni à nv-uefi-unlocker). Utilisation et réglages entièrement sous votre responsabilité.", "⚠ Disclaimer: open-source software (MIT license) provided \"as is\" without warranty. Independent tool (not affiliated with NVIDIA or nv-uefi-unlocker). Use and system changes entirely at your own risk." } },
             { "tip.app_version", new[] { "Ouvrir la page des versions GitHub (Doc-Brown33/NV-Unlock-View) pour vérifier manuellement s'il existe une nouvelle version.", "Open the GitHub Releases page (Doc-Brown33/NV-Unlock-View) to manually check for newer versions." } },
         };
 

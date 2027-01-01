@@ -16,13 +16,15 @@
 
 **NV-Unlock View** makes it **completely turnkey** — all inside a **single portable `.exe` (~700 KB)** you drop on your FAT32 boot USB stick, with **Dark (Deep Petrol-Green & Gold)** and **Light (Warm Cream & Gold)** themes and **auto EN / FR** detection:
 
-- **🚀 Turnkey Bootable USB Creator & Updater (zero scripts / zero CMD)** — pick your FAT32 USB stick, pick a release, click once: downloads official files, verifies SHA-256, builds `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag`, and cleans old markers automatically.
-- **🔍 Live Unlock Viewer & On-Demand Tensor Benchmark** — instant Before → After comparison in plain English/French (no raw hex required), live `ssdiag` check, and real `FP16→FP32` vs `FP16→FP16` Tensor Core benchmark proving the 2× speedup on silicon.
+- **🚀 Turnkey Bootable USB Creator & Updater (zero scripts / zero CMD)** — pick your FAT32 USB stick, pick a release, and click once: NV-Unlock View downloads official files, verifies published SHA-256 checksums, builds `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag`, and cleans conflicting legacy markers automatically.
+- **🔍 Live Unlock Viewer & On-Demand Tensor Benchmark** — instant Before → After comparison in plain English/French (no raw hex required), live `ssdiag` check, and real `FP16→FP32` vs `FP16→FP16` Tensor Core benchmark (~0.05s, confirming `1.00×` full rate on silicon; stock 50% figure is estimated as `FP16→FP16 ÷ 2`).
 - **⚡ 1-Click AI / CUDA Optimizer (multi-GPU & hybrid aware)** — native `nvapi64.dll` presets (`Force P2 = Off`, `Sysmem Fallback`, `10 GB Shader Cache`, `TdrDelay`, `RTD3`) + safe headless `TCC` toggle.
+
+## Features
 
 1. **Tab 1 — Before / After GPU Dashboard (Zero raw hex in your face)**
    - Color-coded Before (Amber stock bottleneck) → After (NVIDIA Green unlocked / Sky-Blue native max) comparison for everything `nv-uefi-unlocker` affects:
-     - **AI / Tensor Speed (`FP16 · BF16 · TF32`)**: Stock 50% cap → 100% full speed (up to 2× AI throughput), with an **on-demand live `Benchmark` button** (native PTX via `nvcuda.dll`, zero CUDA Toolkit required) comparing `FP16→FP32` vs uncapped `FP16→FP16` directly on silicon — never runs automatically at startup.
+     - **AI / Tensor Speed (`FP16 · BF16 · TF32`)**: Stock 50% cap → 100% full speed (up to 2× AI throughput), with an **on-demand live `Benchmark` button** (~0.05s, native PTX via `nvcuda.dll`, zero CUDA Toolkit required) comparing `FP16→FP32` vs uncapped `FP16→FP16` directly on silicon — never runs automatically at startup. The displayed `~50% stock` baseline is estimated as `FP16→FP16 ÷ 2` (not measured on a locked boot).
      - **Hardware Feature Lock (`PLM`)**: Locked → Open
      - **Compute Units (`SM · CUDA · Tensor · RT · TPC · GPC`)**: Exact Before → After gain (e.g. GTX 1650 TU106 `14 → 36 SM`, `+1,408 CUDA`, Tensor & RT revived)
      - **Direct CPU VRAM Window (`ReBAR / BAR1`)**: Active size vs card maximum (`256 MB → 16 GB / 32 GB`)
@@ -36,7 +38,7 @@
    - Native `nvapi64.dll` (DRS) integration — **zero DLL patching, 100% reversible**:
      - **One-click Recommended AI / CUDA Preset**:
        - `CUDA - Force P2 State = Off` (`0x50166C5E` — restores full P0 VRAM clocks during AI/CUDA)
-       - `CUDA - Sysmem Fallback = Strict VRAM / Prefer No Sysmem Fallback` (`0x10ECECC9` — zero surprise RAM crawl; all 3 modes selectable individually)
+       - `CUDA - Sysmem Fallback = Strict VRAM (No Sysmem)` (`0x10ECECC9` — zero surprise RAM crawl; all 3 modes selectable individually)
        - `Shader Cache Size = 10 GB` (`0x00AC8497`)
        - `Threaded Optimization = On` (`0x20C1221E`)
        - `Windows TdrDelay / TdrDdiDelay = 60s` (prevents 2s WDDM timeouts on heavy LLM prompts)
@@ -50,17 +52,17 @@
 3. **Tab 3 — Turnkey GitHub USB Stick Updater**
    - Prominent top **FAT32 USB Drive selector** (label, filesystem, free space + refresh + automatic warning if a removable stick is still `exFAT`/`NTFS`).
    - Fetches official releases (stable, pre-releases & hotfix `BOOTX64.EFI` binaries) directly from `physicsdolphin/nv-uefi-unlocker`.
-   - **Fail-closed SHA-256 verification** against official `SHA256SUMS.*` before writing to your stick.
-   - Automates `powershell -ExecutionPolicy Bypass -File make-usbroot.ps1` with unattended auto-boot (`i_know_what_i_am_doing = 0 / 5 / 10` in `tx.ini` or `.txt` on older versions), Quiet/Ultrafast console, Windows chainload, optional Turing `gpc_unlock`+`tpc_unlock` and `rebar = auto` + `rebar_realloc = best-effort`.
-   - Automatically removes stale legacy marker files when `tx.ini` is present (prevents mixed-config boot refusals), verifies `\EFI\BOOT\BOOTX64.EFI`, optionally downloads `ssdiag`, and cleans `%TEMP%`.
+   - **SHA-256 verification** against official `SHA256SUMS.*` entries before writing to your stick (fail-closed for release `.zip` when `SHA256SUMS.*` is present and whenever an entry is listed, plus post-copy hash verification on `BOOTX64.EFI` and `ssdiag`).
+   - Automates `powershell -ExecutionPolicy Bypass -File make-usbroot.ps1` with unattended auto-boot (`i_know_what_i_am_doing = 0 / 5 / 10` in `tx.ini` on `v2.3.0+`, or the empty `i_know_what_i_am_doing.txt` marker on older releases), Quiet/Ultrafast console, Windows chainload, optional Turing `gpc_unlock`+`tpc_unlock`, and `rebar = auto` + `rebar_realloc = best-effort`.
+   - Automatically removes conflicting legacy marker files when `tx.ini` is present, verifies `\EFI\BOOT\BOOTX64.EFI`, optionally downloads `ssdiag`, and cleans `%TEMP%`.
 
 ---
 
 ## Screenshots
 
-| Tab 1 — Live Unlock & Tensor Benchmark (Dark) | Tab 2 — Hybrid Multi-GPU AI / CUDA (Dark) |
+| Tab 1 — Live Unlock & Tensor Benchmark (Dark, FR UI) | Tab 2 — Hybrid Multi-GPU AI / CUDA (Dark, FR UI) |
 |---|---|
-| ![Dashboard Dark Live Benchmark](docs/screenshots/dashboard-dark-fr.jpg) | ![AI / CUDA Hybrid Multi-GPU](docs/screenshots/ai-cuda-hybrid-dark-fr.jpg) |
+| ![Dashboard Dark Live Benchmark (FR UI)](docs/screenshots/dashboard-dark-fr.jpg) | ![AI / CUDA Hybrid Multi-GPU (FR UI)](docs/screenshots/ai-cuda-hybrid-dark-fr.jpg) |
 
 | Tab 1 — GPU Status (Light) | Tab 2 — AI / CUDA Optimizations (Dark EN) |
 |---|---|
@@ -75,11 +77,19 @@
 
 ## Privacy, Security & Zero Bloat
 
-- **Single portable `.exe` (~700 KB)** — No installer, no runtime download (uses built-in Windows .NET Framework 4.8).
+- **Single portable `.exe` (~700 KB)** — No installer, no runtime download (uses built-in Windows 10/11 / IoT LTSC .NET Framework 4.8).
 - **Zero telemetry, zero analytics, zero background services.**
-- **Zero network activity** unless you explicitly click **Download ssdiag**, **Check GitHub Releases**, or **Download & Install** (only contacts `api.github.com` / `github.com` for `physicsdolphin/nv-uefi-unlocker`).
-- **Read-only on your GPU** — Never writes GPU registers, never flashes VBIOS, never touches BIOS/NVRAM, never formats drives.
+- **Zero network activity** unless you explicitly click **Download ssdiag**, **Check GitHub Releases**, **Download & Install to USB Stick** (contacts `api.github.com` / `github.com` for `physicsdolphin/nv-uefi-unlocker`, while upstream `make-usbroot.ps1` fetches required GSP firmware blobs), or click the header version link (opens `releases/latest` in your browser).
+- **Never modifies GPU registers or firmware** — Never writes GPU MMIO registers, never flashes VBIOS, never touches BIOS/NVRAM, and never formats drives. *(Tab 1's on-demand `Benchmark` runs read-only PTX compute kernels; Tab 2 applies user-requested DRS/Registry/TCC settings.)*
 - **100% open-source C#** — Auditable and builds locally in 3 seconds with zero external dependencies.
+
+---
+
+## Hardware Testing Scope & Transparency
+
+- **Live-tested on hardware:** Dual **RTX A4000** (`2× 10de:24b0`) and Hybrid **GeForce RTX 3060** (`10de:2487`, WDDM display) + **RTX A4000** (`10de:24b0`, TCC headless).
+- **Unit-tested only (not yet hardware-tested by the author):** **Turing** (`RTX 20 / GTX 16` GPC/TPC unlock, GSP toggle, `sm_75` Tensor benchmark PTX) and **Ada** (`RTX 40`). Community test reports are welcome!
+- **AI-assisted development:** Built with AI assistance, then reviewed, audited, and live-tested on hardware by the author.
 
 ---
 

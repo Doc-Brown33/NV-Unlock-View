@@ -49,6 +49,7 @@ jobs:
           }
 
           $lastTag = $tags[0].Trim()
+          "last_tag=$lastTag" >> $env:GITHUB_OUTPUT
           $headTags = @(git tag --points-at HEAD --list 'v[0-9]*')
           if ($headTags.Count -gt 0) {
             "should_release=false" >> $env:GITHUB_OUTPUT
@@ -69,7 +70,7 @@ jobs:
           $subjects = @(git log "$lastTag..HEAD" --format=%s)
 
           $bump = 'none'
-          if ($joined -match 'BREAKING CHANGE' -or ($subjects | Where-Object { $_ -match '^[a-z]+(\([^)]+\))?!:' })) {
+          if ($joined -cmatch '(?m)^BREAKING CHANGE:' -or ($subjects | Where-Object { $_ -match '^[a-z]+(\([^)]+\))?!:' })) {
             $bump = 'major'
           } elseif ($subjects | Where-Object { $_ -match '^feat(\([^)]+\))?:' }) {
             $bump = 'minor'
@@ -106,12 +107,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT_VER: ${{ steps.ver.outputs.next_ver }}
+          LAST_TAG: ${{ steps.ver.outputs.last_tag }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:NEXT_VER"
           $exe = 'dist\NV-Unlock-View.exe'
-          Copy-Item 'HOW_TO.md' 'dist\HOW_TO.txt' -Force
+
+          # Clean plain-text HOW_TO.txt for release zip (strip GitHub alert tag & fix LICENSE filename)
+          $howTo = Get-Content -Path 'HOW_TO.md' -Raw -Encoding UTF8
+          $howTo = $howTo -replace '(?m)^> \[!IMPORTANT\]\r?\n', ''
+          $howTo = $howTo -replace '\]\(LICENSE\)', '](LICENSE.txt)'
+          [System.IO.File]::WriteAllText('dist\HOW_TO.txt', $howTo, (New-Object System.Text.UTF8Encoding($false)))
           Copy-Item 'LICENSE' 'dist\LICENSE.txt' -Force
+
           $zipName = "NV-Unlock-View-$tag-win-x64.zip"
           $zip = "dist\$zipName"
           Compress-Archive -Path @($exe, 'dist\HOW_TO.txt', 'dist\LICENSE.txt') -DestinationPath $zip -Force
@@ -121,9 +131,29 @@ jobs:
           $content = "$exeHash  NV-Unlock-View.exe`n$zipHash  $zipName`n"
           [System.IO.File]::WriteAllText('dist\SHA256SUMS.txt', $content, (New-Object System.Text.UTF8Encoding($false)))
 
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git tag $tag
-          git push origin $tag
+          # Build concise release notes from commits since LAST_TAG
+          $notes = "## NV-Unlock View $tag`n`n"
+          if ($env:LAST_TAG) {
+            $lines = @(git log "$env:LAST_TAG..HEAD" --format="- %s (%h)")
+            if ($lines.Count -gt 0) {
+              $notes += "### Changes since $($env:LAST_TAG)`n" + ($lines -join "`n") + "`n`n"
+            }
+          }
+          $notes += "### Verification (SHA-256)`n````text`n$content````n`n"
+          if ($env:LAST_TAG) {
+            $notes += "**Full Changelog**: https://github.com/$env:REPO/compare/$env:LAST_TAG...$tag`n"
+          }
+          [System.IO.File]::WriteAllText('dist\RELEASE_NOTES.md', $notes, (New-Object System.Text.UTF8Encoding($false)))
 
-          gh release create $tag $exe $zip 'dist\SHA256SUMS.txt' --title "NV-Unlock View $tag" --generate-notes
+          # Atomic tag + release creation with retry so transient HTTP 5xx never leaves an orphan tag
+          $published = $false
+          for ($i = 1; $i -le 3; $i++) {
+            gh release create $tag $exe $zip 'dist\SHA256SUMS.txt' --target $env:SHA --title "NV-Unlock View $tag" --notes-file 'dist\RELEASE_NOTES.md'
+            if ($LASTEXITCODE -eq 0) {
+              $published = $true
+              break
+            }
+            Write-Host "Attempt $i failed (exit $LASTEXITCODE), retrying in 5s..."
+            Start-Sleep -Seconds 5
+          }
+          if (-not $published) { throw "gh release create failed after 3 attempts" }
