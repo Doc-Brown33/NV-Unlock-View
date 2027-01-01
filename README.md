@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**A sleek, portable Before/After GPU dashboard, AI/CUDA optimizer & turnkey GitHub USB updater for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
+**The Rufus-style 1-click bootable USB creator/updater, live Before/After GPU unlock viewer + Tensor benchmark, and AI/CUDA optimizer for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) — zero scripts, zero PowerShell, zero CMD.**
 
 > 🌐 **Languages:** English · [Français (README.fr.md)](README.fr.md) · [Step-by-Step Guide (HOW_TO.md)](HOW_TO.md)
 
@@ -12,9 +12,13 @@
 
 ## Why NV-Unlock View?
 
-`nv-uefi-unlocker` is a remarkable UEFI tool, but checking what actually got unlocked usually requires decoding raw hex registers inside `loader.log`, running PowerShell scripts manually (`Set-ExecutionPolicy`, `make-usbroot.ps1`, matching `SHA256SUMS`, placing `BOOTX64.EFI` and `ssdiag`), and hunting through NVIDIA Profile Inspector & Windows Registry for AI/CUDA tweaks.
+`nv-uefi-unlocker` is a remarkable UEFI tool, but setting up the USB stick and verifying the unlock usually means running PowerShell scripts manually (`Set-ExecutionPolicy`, `make-usbroot.ps1`, checking `SHA256SUMS`, placing `BOOTX64.EFI` and `ssdiag`), decoding raw hex registers in `loader.log`, and hunting through NVIDIA Profile Inspector & Windows Registry for AI/CUDA tweaks.
 
-**NV-Unlock View** brings everything together in a **single portable `.exe` (~625 KB)** you can drop directly on the root of your boot USB stick — with a frameless modern UI, **Dark (Deep Petrol-Green & Gold)** and **Light (Warm Cream & Gold)** themes, **auto EN / FR** detection (French OS → FR, all others → EN), and a centered watermark:
+**NV-Unlock View** makes it **as simple as Rufus for an OS ISO** — all inside a **single portable `.exe` (~700 KB)** you drop on your FAT32 boot USB stick, with **Dark (Deep Petrol-Green & Gold)** and **Light (Warm Cream & Gold)** themes and **auto EN / FR** detection:
+
+- **🚀 Turnkey Bootable USB Creator & Updater (zero scripts / zero CMD)** — pick your FAT32 USB stick, pick a release, click once: downloads official files, verifies SHA-256, builds `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag`, and cleans old markers automatically.
+- **🔍 Live Unlock Viewer & On-Demand Tensor Benchmark** — instant Before → After comparison in plain English/French (no raw hex required), live `ssdiag` check, and real `FP16→FP32` vs `FP16→FP16` Tensor Core benchmark proving the 2× speedup on silicon.
+- **⚡ 1-Click AI / CUDA Optimizer (multi-GPU & hybrid aware)** — native `nvapi64.dll` presets (`Force P2 = Off`, `Sysmem Fallback`, `10 GB Shader Cache`, `TdrDelay`, `RTD3`) + safe headless `TCC` toggle.
 
 1. **Tab 1 — Before / After GPU Dashboard (Zero raw hex in your face)**
    - Color-coded Before (Amber stock bottleneck) → After (NVIDIA Green unlocked / Sky-Blue native max) comparison for everything `nv-uefi-unlocker` affects:
@@ -54,12 +58,16 @@
 
 ## Screenshots
 
-| Tab 1 — GPU Status (Light) | Tab 2 — AI / CUDA Optimizations (Dark) |
+| Tab 1 — Live Unlock & Tensor Benchmark (Dark) | Tab 2 — Hybrid Multi-GPU AI / CUDA (Dark) |
+|---|---|
+| ![Dashboard Dark Live Benchmark](docs/screenshots/dashboard-dark-fr.jpg) | ![AI / CUDA Hybrid Multi-GPU](docs/screenshots/ai-cuda-hybrid-dark-fr.jpg) |
+
+| Tab 1 — GPU Status (Light) | Tab 2 — AI / CUDA Optimizations (Dark EN) |
 |---|---|
 | ![Dashboard Light EN](docs/screenshots/dashboard-light-en.jpg) | ![AI / CUDA Dark EN](docs/screenshots/ai-cuda-dark-en.jpg) |
 
 <p align="center">
-  <strong>Tab 3 — USB Stick Updater (Light)</strong><br/>
+  <strong>Tab 3 — Turnkey Bootable USB Creator / Updater (Light)</strong><br/>
   <img src="docs/screenshots/updater-light-en.jpg" alt="USB Updater Light EN" width="85%" />
 </p>
 
@@ -67,7 +75,7 @@
 
 ## Privacy, Security & Zero Bloat
 
-- **Single portable `.exe` (~625 KB)** — No installer, no runtime download (uses built-in Windows .NET Framework 4.8).
+- **Single portable `.exe` (~700 KB)** — No installer, no runtime download (uses built-in Windows .NET Framework 4.8).
 - **Zero telemetry, zero analytics, zero background services.**
 - **Zero network activity** unless you explicitly click **Download ssdiag**, **Check GitHub Releases**, or **Download & Install** (only contacts `api.github.com` / `github.com` for `physicsdolphin/nv-uefi-unlocker`).
 - **Read-only on your GPU** — Never writes GPU registers, never flashes VBIOS, never touches BIOS/NVRAM, never formats drives.

@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**Tableau de bord graphique Avant/Après, optimiseur IA/CUDA et outil de mise à jour clé USB 100 % automatisé pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
+**Créateur / metteur à jour de clé USB bootable clé en main (façon Rufus, zéro script ni CMD), lecteur Avant/Après + Benchmark Tensor en direct et optimiseur IA/CUDA pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
 
 > 🌐 **Langues :** Français · [English (README.md)](README.md) · [Guide pas à pas (HOW_TO.md)](HOW_TO.md)
 
@@ -12,9 +12,13 @@
 
 ## Pourquoi NV-Unlock View ?
 
-`nv-uefi-unlocker` est un outil UEFI exceptionnel, mais vérifier concrètement ce qui a été débloqué demande habituellement de décoder des registres hexadécimaux dans `loader.log`, de lancer des scripts PowerShell à la main (`Set-ExecutionPolicy`, `make-usbroot.ps1`, vérification `SHA256SUMS`, copie de `BOOTX64.EFI` et `ssdiag`), puis de régler manuellement le Panneau NVIDIA et le registre Windows pour l'IA/CUDA.
+`nv-uefi-unlocker` est un outil UEFI exceptionnel, mais préparer la clé USB et vérifier le déblocage impose habituellement de lancer des scripts PowerShell à la main (`Set-ExecutionPolicy`, `make-usbroot.ps1`, vérification `SHA256SUMS`, copie de `BOOTX64.EFI` et `ssdiag`), de décoder des registres hexadécimaux dans `loader.log`, puis de régler le Panneau NVIDIA et le registre Windows pour l'IA/CUDA.
 
-**NV-Unlock View** réunit tout dans **un seul exécutable portable (~625 Ko)** à poser directement à la racine de votre clé USB de boot — avec fenêtre moderne sans bordure, double thème **Sombre (vert pétrole & or)** / **Clair (beige & or)**, détection auto **FR / EN** (OS français → FR, tout autre OS → EN) et filigrane centré `NV / u_V` :
+**NV-Unlock View** rend l'opération **aussi simple que Rufus pour une ISO d'OS** — dans **un seul exécutable portable (~700 Ko)** à poser à la racine de votre clé USB FAT32, avec double thème **Sombre (vert pétrole & or)** / **Clair (beige & or)** et détection auto **FR / EN** :
+
+- **🚀 Clé USB bootable clé en main (zéro script / zéro CMD)** — choisissez la clé FAT32, choisissez la version, un clic : téléchargement officiel, vérification SHA-256, création de `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag` et nettoyage automatique des anciens marqueurs.
+- **🔍 Vérification visuelle & Benchmark Tensor en direct** — lecture Avant → Après sans hexa brut, contrôle `ssdiag` intégré et benchmark réel `FP16→FP32` vs `FP16→FP16` qui prouve physiquement le ×2 sur le silicium.
+- **⚡ Optimisations IA / CUDA en 1 clic (multi-GPU & hybride)** — presets natifs `nvapi64.dll` (`Force P2 = Off`, `Sysmem Fallback`, `Cache shaders 10 Go`, `TdrDelay`, `RTD3`) + bascule `TCC` sécurisée.
 
 1. **Onglet 1 — État GPU (Avant / Après) sans hexa brut en façade**
    - Lecture instantanée par code couleur (*Ambre bridé → Vert NVIDIA débloqué / Bleu ciel natif*) :
@@ -54,12 +58,12 @@
 
 ## Captures d'écran
 
-| Onglet 1 — État GPU (Sombre) | Onglet 2 — Optimisations IA / CUDA (Clair) |
+| Onglet 1 — Déblocage & Benchmark Tensor (Sombre) | Onglet 2 — Multi-GPU Hybride IA / CUDA (Sombre) |
 |---|---|
-| ![Dashboard Sombre FR](docs/screenshots/dashboard-dark-fr.jpg) | ![IA / CUDA Clair FR](docs/screenshots/ai-cuda-light-fr.jpg) |
+| ![Dashboard Sombre FR Benchmark](docs/screenshots/dashboard-dark-fr.jpg) | ![IA / CUDA Hybride Sombre FR](docs/screenshots/ai-cuda-hybrid-dark-fr.jpg) |
 
 <p align="center">
-  <strong>Onglet 3 — Mise à jour clé USB (Sombre)</strong><br/>
+  <strong>Onglet 3 — Création / Mise à jour clé USB clé en main (Sombre)</strong><br/>
   <img src="docs/screenshots/updater-dark-fr.jpg" alt="Mise à jour USB Sombre FR" width="85%" />
 </p>
 
@@ -67,7 +71,7 @@
 
 ## Confidentialité, Sécurité & Zéro Bloatware
 
-- **Un seul `.exe` portable (~625 Ko)** — Aucune installation, aucun runtime à télécharger (.NET Framework 4.8 intégré à Windows 10/11 et IoT LTSC).
+- **Un seul `.exe` portable (~700 Ko)** — Aucune installation, aucun runtime à télécharger (.NET Framework 4.8 intégré à Windows 10/11 et IoT LTSC).
 - **Zéro télémétrie, zéro tracking, aucun service en arrière-plan.**
 - **Zéro connexion réseau** tant que vous ne cliquez pas volontairement sur **Télécharger ssdiag**, **Rechercher les versions sur GitHub** ou **Télécharger et installer**.
 - **Lecture seule côté GPU** — Ne modifie aucun registre GPU, ne flashe aucun VBIOS, ne touche jamais au BIOS/NVRAM et ne formate jamais vos disques.

@@ -504,27 +504,49 @@ namespace NvUnlockView
 
             // Row 1: GPU Picker + Stick version badge (plenty of horizontal room — zero clipping!)
             var topRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            string stickText = _loaderSummary != null && !string.IsNullOrEmpty(_loaderSummary.LoaderVersion)
-                ? string.Format("{0} : {1}", I18n.T("hdr.stick_ver"), _loaderSummary.LoaderVersion)
-                : I18n.T("hdr.no_log");
-            var stickBadge = new Border
+            var stickInfo = new StackPanel
             {
-                Background = _loaderSummary != null ? AccentBlueBg : BgSubCard,
-                BorderBrush = _loaderSummary != null ? AccentBlueBd : BorderCard,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(10, 5, 10, 5),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock
-                {
-                    Text = stickText,
-                    Foreground = _loaderSummary != null ? AccentBlue : TextMuted,
-                    FontSize = 12,
-                    FontWeight = FontWeights.SemiBold
-                }
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center
             };
-            DockPanel.SetDock(stickBadge, Dock.Right);
-            topRow.Children.Add(stickBadge);
+            if (_loaderSummary != null && !string.IsNullOrEmpty(_loaderSummary.LoaderVersion))
+            {
+                stickInfo.Children.Add(new TextBlock
+                {
+                    Text = "● ",
+                    Foreground = AccentBlue,
+                    FontSize = 10,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+                stickInfo.Children.Add(new TextBlock
+                {
+                    Text = I18n.T("hdr.stick_ver") + " : ",
+                    Foreground = TextMuted,
+                    FontSize = 12,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+                stickInfo.Children.Add(new TextBlock
+                {
+                    Text = _loaderSummary.LoaderVersion,
+                    Foreground = AccentBlue,
+                    FontSize = 12,
+                    FontWeight = FontWeights.SemiBold,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+            else
+            {
+                stickInfo.Children.Add(new TextBlock
+                {
+                    Text = I18n.T("hdr.no_log"),
+                    Foreground = TextMuted,
+                    FontSize = 12,
+                    FontStyle = FontStyles.Italic,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+            DockPanel.SetDock(stickInfo, Dock.Right);
+            topRow.Children.Add(stickInfo);
 
             var gpuRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             gpuRow.Children.Add(new TextBlock { Text = I18n.T("hdr.gpu") + " :", Foreground = TextMuted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), FontSize = 12.5, FontWeight = FontWeights.Medium });
@@ -743,7 +765,13 @@ namespace NvUnlockView
                     string btnLabel = isRunningThis
                         ? I18n.T("card.tensor.btn_running")
                         : (hasOk ? I18n.T("card.tensor.btn_remeasure") : I18n.T("card.tensor.btn_measure"));
-                    var btn = MakeActionButton(btnLabel, !hasOk && !isRunningThis);
+                    var btn = MakeActionButton(btnLabel, false);
+                    if (!hasOk && !isRunningThis)
+                    {
+                        btn.Foreground = AccentBlue;
+                        btn.Background = AccentBlueBg;
+                        btn.BorderBrush = AccentBlueBd;
+                    }
                     btn.Padding = new Thickness(9, 4, 9, 4);
                     btn.FontSize = 11.5;
                     btn.IsEnabled = string.IsNullOrEmpty(_tensorBenchRunningBdf);
@@ -1072,12 +1100,11 @@ namespace NvUnlockView
             {
                 var badge = new Border
                 {
-                    Background = AccentGreenBg,
+                    Background = Brushes.Transparent,
                     BorderBrush = NvGreen,
-                    BorderThickness = new Thickness(1.2),
-                    CornerRadius = new CornerRadius(6),
-                    Padding = new Thickness(16, 8, 16, 8),
-                    Margin = new Thickness(0, 0, 10, 4),
+                    BorderThickness = new Thickness(3, 0, 0, 0),
+                    Padding = new Thickness(10, 4, 10, 4),
+                    Margin = new Thickness(0, 0, 12, 4),
                     VerticalAlignment = VerticalAlignment.Center,
                     Child = new TextBlock
                     {
@@ -2316,44 +2343,33 @@ namespace NvUnlockView
         private UIElement BuildToneBadge(string text, CellTone tone, bool withArrow)
         {
             string display = withArrow ? "→  " + text : text;
-            if (tone == CellTone.Neutral)
-            {
-                return new TextBlock
-                {
-                    Text = text,
-                    Foreground = TextMuted,
-                    FontSize = 12.5,
-                    TextWrapping = TextWrapping.Wrap,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(10, 9, 10, 9)
-                };
-            }
-
-            Brush fg, bg, bd;
+            Brush fg, bar;
             switch (tone)
             {
+                case CellTone.Neutral:
+                    fg = TextMuted; bar = TextMuted;
+                    break;
                 case CellTone.Bottleneck:
-                    fg = AccentAmber; bg = AccentAmberBg; bd = AccentAmberBd;
+                    fg = AccentAmber; bar = AccentAmber;
                     break;
                 case CellTone.Unlocked:
-                    fg = AccentGreen; bg = AccentGreenBg; bd = NvGreen;
+                    fg = AccentGreen; bar = NvGreen;
                     break;
                 case CellTone.NativeMax:
-                    fg = AccentBlue; bg = AccentBlueBg; bd = AccentBlueBd;
+                    fg = AccentBlue; bar = AccentBlue;
                     break;
                 default: // Lost
-                    fg = AccentRed; bg = AccentRedBg; bd = AccentRedBd;
+                    fg = AccentRed; bar = AccentRed;
                     break;
             }
 
             return new Border
             {
-                Background = bg,
-                BorderBrush = bd,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(9, 5, 9, 5),
-                Margin = new Thickness(8, 4, 8, 4),
+                Background = Brushes.Transparent,
+                BorderBrush = bar,
+                BorderThickness = new Thickness(3, 0, 0, 0),
+                Padding = new Thickness(8, 2, 4, 2),
+                Margin = new Thickness(10, 6, 8, 6),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock
@@ -2361,7 +2377,7 @@ namespace NvUnlockView
                     Text = display,
                     Foreground = fg,
                     FontSize = 12.2,
-                    FontWeight = tone == CellTone.Unlocked ? FontWeights.SemiBold : FontWeights.Medium,
+                    FontWeight = tone == CellTone.Unlocked ? FontWeights.SemiBold : (tone == CellTone.Neutral ? FontWeights.Normal : FontWeights.Medium),
                     TextWrapping = TextWrapping.Wrap
                 }
             };
@@ -2399,17 +2415,26 @@ namespace NvUnlockView
             {
                 Text = gain,
                 Foreground = gainColor,
-                FontSize = 12.5,
-                FontWeight = FontWeights.SemiBold,
+                FontSize = 12.2,
+                FontWeight = gainColor == TextMuted ? FontWeights.Normal : FontWeights.SemiBold,
                 TextWrapping = TextWrapping.Wrap,
                 VerticalAlignment = VerticalAlignment.Center
+            };
+            var c3Bar = new Border
+            {
+                Background = Brushes.Transparent,
+                BorderBrush = gainColor == AccentGreen ? NvGreen : gainColor,
+                BorderThickness = new Thickness(3, 0, 0, 0),
+                Padding = new Thickness(8, 2, 4, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = c3Text
             };
             FrameworkElement c3;
             if (gainAction != null)
             {
                 var dp = new DockPanel
                 {
-                    Margin = new Thickness(10, 7, 10, 7),
+                    Margin = new Thickness(10, 6, 10, 6),
                     VerticalAlignment = VerticalAlignment.Center,
                     LastChildFill = true
                 };
@@ -2421,13 +2446,13 @@ namespace NvUnlockView
                 }
                 DockPanel.SetDock(gainAction, Dock.Right);
                 dp.Children.Add(gainAction);
-                dp.Children.Add(c3Text);
+                dp.Children.Add(c3Bar);
                 c3 = dp;
             }
             else
             {
-                c3Text.Margin = new Thickness(10, 7, 10, 7);
-                c3 = c3Text;
+                c3Bar.Margin = new Thickness(10, 6, 8, 6);
+                c3 = c3Bar;
             }
             var cells = new FrameworkElement[] { c0, (FrameworkElement)c1, (FrameworkElement)c2, c3 };
             for (int c = 0; c < 4; c++)
