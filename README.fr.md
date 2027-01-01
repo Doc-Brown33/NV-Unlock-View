@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo-512.png" alt="Logo NV-Unlock View" width="128" />
+  <img src="assets/logo-512.png" alt="Logo NV-Unlock View" width="220" />
 </p>
 
 # NV-Unlock View
