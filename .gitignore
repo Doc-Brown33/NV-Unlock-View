@@ -1,0 +1,9 @@
+dist/
+*.Tests.exe
+*.pdb
+*.user
+.vs/
+bin/
+obj/
+docs/HANDOFF_HISTORY.md
+COMMUNITY_POST.md

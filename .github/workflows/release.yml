@@ -1,0 +1,122 @@
+name: Build & Auto-Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional explicit version override (e.g. 1.2.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine next SemVer from Conventional Commits
+        id: ver
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:INPUT_VERSION -and $env:INPUT_VERSION.Trim() -ne '') {
+            $next = $env:INPUT_VERSION.Trim().TrimStart('v', 'V')
+            if ($next -notmatch '^\d+\.\d+\.\d+$') {
+              throw "Invalid version override: $next (expected X.Y.Z)"
+            }
+            "should_release=true" >> $env:GITHUB_OUTPUT
+            "next_ver=$next" >> $env:GITHUB_OUTPUT
+            Write-Host "Manual override -> v$next"
+            exit 0
+          }
+
+          $tags = @(git tag --list 'v[0-9]*' --sort=-v:refname)
+          if ($tags.Count -eq 0) {
+            "should_release=true" >> $env:GITHUB_OUTPUT
+            "next_ver=1.0.0" >> $env:GITHUB_OUTPUT
+            Write-Host "No existing v* tag -> initial release v1.0.0"
+            exit 0
+          }
+
+          $lastTag = $tags[0].Trim()
+          $headTags = @(git tag --points-at HEAD --list 'v[0-9]*')
+          if ($headTags.Count -gt 0) {
+            "should_release=false" >> $env:GITHUB_OUTPUT
+            "next_ver=" >> $env:GITHUB_OUTPUT
+            Write-Host "HEAD already tagged ($($headTags -join ', ')) -> CI build only"
+            exit 0
+          }
+
+          if ($lastTag -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+            throw "Unexpected latest tag format: $lastTag"
+          }
+          $maj = [int]$Matches[1]
+          $min = [int]$Matches[2]
+          $pat = [int]$Matches[3]
+
+          $commits = git log "$lastTag..HEAD" --format=%s%n%b
+          $joined = ($commits -join "`n")
+          $subjects = @(git log "$lastTag..HEAD" --format=%s)
+
+          $bump = 'none'
+          if ($joined -match 'BREAKING CHANGE' -or ($subjects | Where-Object { $_ -match '^[a-z]+(\([^)]+\))?!:' })) {
+            $bump = 'major'
+          } elseif ($subjects | Where-Object { $_ -match '^feat(\([^)]+\))?:' }) {
+            $bump = 'minor'
+          } elseif ($subjects | Where-Object { $_ -match '^(fix|perf|refactor)(\([^)]+\))?:' }) {
+            $bump = 'patch'
+          }
+
+          if ($bump -eq 'none') {
+            "should_release=false" >> $env:GITHUB_OUTPUT
+            "next_ver=" >> $env:GITHUB_OUTPUT
+            Write-Host "No release-worthy commits since $lastTag -> CI build only"
+            exit 0
+          }
+
+          switch ($bump) {
+            'major' { $maj++; $min = 0; $pat = 0 }
+            'minor' { $min++; $pat = 0 }
+            'patch' { $pat++ }
+          }
+          $next = "$maj.$min.$pat"
+          "should_release=true" >> $env:GITHUB_OUTPUT
+          "next_ver=$next" >> $env:GITHUB_OUTPUT
+          Write-Host "Bump ($bump) from $lastTag -> v$next"
+
+      - name: Build and run tests
+        shell: cmd
+        env:
+          NVUV_VERSION: ${{ steps.ver.outputs.next_ver }}
+        run: build.cmd
+
+      - name: Generate SHA256SUMS.txt, tag, and publish Release
+        if: steps.ver.outputs.should_release == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_VER: ${{ steps.ver.outputs.next_ver }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:NEXT_VER"
+          $exe = 'dist\NV-Unlock-View.exe'
+          $hash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $content = "$hash  NV-Unlock-View.exe`n"
+          [System.IO.File]::WriteAllText('dist\SHA256SUMS.txt', $content, (New-Object System.Text.UTF8Encoding($false)))
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag $tag
+          git push origin $tag
+
+          gh release create $tag $exe 'dist\SHA256SUMS.txt' --title "NV-Unlock View $tag" --generate-notes
