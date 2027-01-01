@@ -110,9 +110,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:NEXT_VER"
           $exe = 'dist\NV-Unlock-View.exe'
+          Copy-Item 'HOW_TO.md' 'dist\HOW_TO.txt' -Force
+          Copy-Item 'LICENSE' 'dist\LICENSE.txt' -Force
           $zipName = "NV-Unlock-View-$tag-win-x64.zip"
           $zip = "dist\$zipName"
-          Compress-Archive -Path @($exe, 'LICENSE', 'HOW_TO.md') -DestinationPath $zip -Force
+          Compress-Archive -Path @($exe, 'dist\HOW_TO.txt', 'dist\LICENSE.txt') -DestinationPath $zip -Force
 
           $exeHash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           $zipHash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
