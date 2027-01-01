@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**The Rufus-style 1-click bootable USB creator/updater, live Before/After GPU unlock viewer + Tensor benchmark, and AI/CUDA optimizer for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) — zero scripts, zero PowerShell, zero CMD.**
+**The 1-click turnkey bootable USB creator/updater, live Before/After GPU unlock viewer + Tensor benchmark, and AI/CUDA optimizer for [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) — zero scripts, zero PowerShell, zero CMD.**
 
 > 🌐 **Languages:** English · [Français (README.fr.md)](README.fr.md) · [Step-by-Step Guide (HOW_TO.md)](HOW_TO.md)
 
@@ -14,7 +14,7 @@
 
 `nv-uefi-unlocker` is a remarkable UEFI tool, but setting up the USB stick and verifying the unlock usually means running PowerShell scripts manually (`Set-ExecutionPolicy`, `make-usbroot.ps1`, checking `SHA256SUMS`, placing `BOOTX64.EFI` and `ssdiag`), decoding raw hex registers in `loader.log`, and hunting through NVIDIA Profile Inspector & Windows Registry for AI/CUDA tweaks.
 
-**NV-Unlock View** makes it **as simple as Rufus for an OS ISO** — all inside a **single portable `.exe` (~700 KB)** you drop on your FAT32 boot USB stick, with **Dark (Deep Petrol-Green & Gold)** and **Light (Warm Cream & Gold)** themes and **auto EN / FR** detection:
+**NV-Unlock View** makes it **completely turnkey** — all inside a **single portable `.exe` (~700 KB)** you drop on your FAT32 boot USB stick, with **Dark (Deep Petrol-Green & Gold)** and **Light (Warm Cream & Gold)** themes and **auto EN / FR** detection:
 
 - **🚀 Turnkey Bootable USB Creator & Updater (zero scripts / zero CMD)** — pick your FAT32 USB stick, pick a release, click once: downloads official files, verifies SHA-256, builds `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag`, and cleans old markers automatically.
 - **🔍 Live Unlock Viewer & On-Demand Tensor Benchmark** — instant Before → After comparison in plain English/French (no raw hex required), live `ssdiag` check, and real `FP16→FP32` vs `FP16→FP16` Tensor Core benchmark proving the 2× speedup on silicon.

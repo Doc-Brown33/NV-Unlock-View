@@ -4,7 +4,7 @@
 
 # NV-Unlock View
 
-**Créateur / metteur à jour de clé USB bootable clé en main (façon Rufus, zéro script ni CMD), lecteur Avant/Après + Benchmark Tensor en direct et optimiseur IA/CUDA pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
+**Créateur / metteur à jour de clé USB bootable clé en main (zéro script ni CMD), lecteur Avant/Après + Benchmark Tensor en direct et optimiseur IA/CUDA pour [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker).**
 
 > 🌐 **Langues :** Français · [English (README.md)](README.md) · [Guide pas à pas (HOW_TO.md)](HOW_TO.md)
 
@@ -14,7 +14,7 @@
 
 `nv-uefi-unlocker` est un outil UEFI exceptionnel, mais préparer la clé USB et vérifier le déblocage impose habituellement de lancer des scripts PowerShell à la main (`Set-ExecutionPolicy`, `make-usbroot.ps1`, vérification `SHA256SUMS`, copie de `BOOTX64.EFI` et `ssdiag`), de décoder des registres hexadécimaux dans `loader.log`, puis de régler le Panneau NVIDIA et le registre Windows pour l'IA/CUDA.
 
-**NV-Unlock View** rend l'opération **aussi simple que Rufus pour une ISO d'OS** — dans **un seul exécutable portable (~700 Ko)** à poser à la racine de votre clé USB FAT32, avec double thème **Sombre (vert pétrole & or)** / **Clair (beige & or)** et détection auto **FR / EN** :
+**NV-Unlock View** rend l'opération **100 % clé en main** — dans **un seul exécutable portable (~700 Ko)** à poser à la racine de votre clé USB FAT32, avec double thème **Sombre (vert pétrole & or)** / **Clair (beige & or)** et détection auto **FR / EN** :
 
 - **🚀 Clé USB bootable clé en main (zéro script / zéro CMD)** — choisissez la clé FAT32, choisissez la version, un clic : téléchargement officiel, vérification SHA-256, création de `\EFI\BOOT\BOOTX64.EFI` + `tx.ini` + `ssdiag` et nettoyage automatique des anciens marqueurs.
 - **🔍 Vérification visuelle & Benchmark Tensor en direct** — lecture Avant → Après sans hexa brut, contrôle `ssdiag` intégré et benchmark réel `FP16→FP32` vs `FP16→FP16` qui prouve physiquement le ×2 sur le silicium.
